@@ -1,10 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %> <%--как обрабатывать jsp страницу во время компиляции--%>
 <%@ page import="java.util.List" %>
-<%@ page import="models.Point" %> <%--директивы--%>
-<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %> <%--для тегов jstl--%>
+<%@ page import="models.Point" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %> <%--jstl--%>
 <%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
 <%
-  ServletContext context = application; // JSP-переменная, контекст сервлета
+  ServletContext context = application;
   List<Point> points = (List<Point>) context.getAttribute("points");
   String contextPath = request.getContextPath(); //  путь приложения на сервере
 %>
@@ -132,7 +132,7 @@
 </div>
 
 <script>
-  window.contextPath = '<%= contextPath %>'; <%-- Передача contextPath в js --%>
+  window.contextPath = '<%= contextPath %>'; <%-- передача contextPath в js --%>
 </script>
 
 <script src="<%= contextPath %>/js/index.js"></script>

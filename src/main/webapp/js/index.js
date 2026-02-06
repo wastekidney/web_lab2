@@ -61,7 +61,6 @@ function _normalizeDecimal(str) {
     return { sign, digits, scale };
 }
 
-// Сравнение десятичных чисел
 function cmpDecimalStrings(a, b) {
     const A = _normalizeDecimal(a);
     const B = _normalizeDecimal(b);
@@ -82,7 +81,6 @@ function cmpDecimalStrings(a, b) {
     return aBig > bBig ? 1 : -1;
 }
 
-// Проверка поля X
 function getErrorX() {
     const input = document.getElementById("input_x");
     const raw = input ? input.value.trim() : "";
@@ -98,21 +96,20 @@ function getErrorX() {
     return "";
 }
 
-// Проверка поля Y
+
 function getErrorY() {
     const radios = document.querySelectorAll('input[name="y"]:checked');
     if (!radios || radios.length === 0) return "Выберите значение Y";
     return "";
 }
 
-// Проверка поля R
+
 function getErrorR() {
     const radios = document.querySelectorAll('input[name="r"]:checked');
     if (!radios || radios.length === 0) return "Выберите значение R";
     return "";
 }
 
-// Обработка всех ошибок формы
 function handleFormErrors() {
     const errors = [getErrorX(), getErrorY(), getErrorR()].filter(Boolean);
     const el = document.getElementById("error-message");
@@ -123,7 +120,6 @@ function handleFormErrors() {
     return errors.length === 0;
 }
 
-// Инициализация валидации формы
 function initFormValidation() {
     const form = document.getElementById("form");
     if (!form) return;
@@ -135,7 +131,6 @@ function initFormValidation() {
     });
 }
 
-// получения R
 function getCurrentR() {
     const radios = document.getElementsByName("r");
     for (let r of radios) {
@@ -146,14 +141,12 @@ function getCurrentR() {
     return NaN;
 }
 
-// Рисование точки на canvas
 function drawPoint(x, y, delta = 8) {
     const r = delta / 2;
     context.moveTo(x + r, y);
     context.arc(x, y, r, 0, 2 * Math.PI);
 }
 
-// Рисование точки из истории (теперь будет использоваться для точек с сервера)
 function drawPointForHistory(mathX, mathY, isHit, rValue) {
     if (!context) {
         initCanvas();
@@ -185,7 +178,6 @@ function drawTextWithDeltaY(text, x, y, delta = 4) {
     drawPoint(x, y, 4);
 }
 
-// Отрисовка стрелок
 function drawArrow(x, y, arrowDelta, direction) {
     context.moveTo(x, y);
     if (direction === "right") {
@@ -202,27 +194,24 @@ function drawArrow(x, y, arrowDelta, direction) {
     }
 }
 
-// Отрисовка осей координат
 function drawAxes(radius, delta) {
     let arrowDelta = 4;
     context.beginPath();
 
-    // Центр
+
     drawPoint(centerX, centerY, 4);
 
-    // Ось X
     context.moveTo(centerX - radius - delta, centerY);
     context.lineTo(centerX + radius + delta, centerY);
     drawArrow(centerX + radius + delta, centerY, arrowDelta, "right");
     context.fillText("X", centerX + radius + delta, centerY);
 
-    // Ось Y
+
     context.moveTo(centerX, centerY + radius + delta);
     context.lineTo(centerX, centerY - radius - delta);
     drawArrow(centerX, centerY - radius - delta, arrowDelta, "up");
     context.fillText("Y", centerX, centerY - radius - delta);
 
-    // Подписи на осях
     drawTextWithDeltaY("-R", centerX - radius, centerY);
     drawTextWithDeltaY("-R/2", centerX - radius / 2, centerY);
     drawTextWithDeltaY("R/2", centerX + radius / 2, centerY);
@@ -240,7 +229,6 @@ function drawArea(radius) {
     context.fillStyle = "rgba(10, 14, 255, 0.1)";
     context.strokeStyle = "#0c0fff";
 
-    // Квадрат
     context.beginPath();
     context.moveTo(centerX, centerY);
     context.lineTo(centerX + radius, centerY);
@@ -250,7 +238,7 @@ function drawArea(radius) {
     context.fill();
     context.stroke();
 
-    // Треугольник
+
     context.beginPath();
     context.moveTo(centerX, centerY);
     context.lineTo(centerX - radius, centerY);
@@ -259,7 +247,7 @@ function drawArea(radius) {
     context.fill();
     context.stroke();
 
-    // Четверть круга
+
     context.beginPath();
     context.moveTo(centerX, centerY);
     context.arc(centerX, centerY, radius/2, Math.PI, Math.PI * 3/2, false);
@@ -267,37 +255,37 @@ function drawArea(radius) {
     context.fill();
     context.stroke();
 
-    // Сброс цвета
+
     context.fillStyle = "black";
     context.strokeStyle = "black";
 }
 
-// Отрисовка всего графика
+
 function drawPlot() {
     if (!context) return;
 
-    // Очистка canvas
+
     context.clearRect(0, 0, canvas.width, canvas.height);
-    // Отрисовка области
+
     drawArea(R);
-    // Отрисовка осей
+
     drawAxes(R, 14);
 }
 
-// Восстановление точек с сервера при загрузке страницы
+
 function restorePointsFromServer() {
     // Получаем таблицу истории
     const tableBody = document.getElementById("history-body");
     if (!tableBody) return;
 
-    // Проходим по всем строкам таблицы
+
     const rows = tableBody.getElementsByTagName("tr");
 
     for (let row of rows) {
         const cells = row.getElementsByTagName("td");
         if (cells.length < 4) continue;
 
-        // Извлекаем данные из ячеек таблицы
+
         const x = parseFloat(cells[0].textContent.trim());
         const y = parseFloat(cells[1].textContent.trim());
         const r = parseFloat(cells[2].textContent.trim());
@@ -310,7 +298,6 @@ function restorePointsFromServer() {
     }
 }
 
-// Инициализация canvas
 function initCanvas() {
     canvas = document.getElementById("canvas");
     if (!canvas) return;
@@ -320,36 +307,34 @@ function initCanvas() {
 
     drawPlot();
 
-    // Восстанавливаем точки с сервера
+
     restorePointsFromServer();
 
     // Обработчик клика по canvas
     canvas.onclick = (event) => {
         const rect = canvas.getBoundingClientRect();
 
-        // Масштабирование координат мыши к canvas
         const scaleX = canvas.width / rect.width;
         const scaleY = canvas.height / rect.height;
 
         let xCanvas = (event.clientX - rect.left) * scaleX;
         let yCanvas = (event.clientY - rect.top) * scaleY;
 
-        // Преобразование в координаты
+
         let mathX = xCanvas - centerX;
         let mathY = centerY - yCanvas;
 
-        // Получаем R
+
         let r_ = getCurrentR();
         if (!r_ || isNaN(r_)) {
             showNotification("Сначала выберите значение R!", true);
             return;
         }
 
-        // Преобразование в значения для отправки на сервер
         let x_ = mathX / R * r_;
         let y_ = mathY / R * r_;
 
-        // ajax запрос
+        // ajax
         const params = new URLSearchParams();
         params.append("x", x_.toFixed(20));
         params.append("y", y_.toFixed(20));
@@ -375,7 +360,7 @@ function initCanvas() {
                     showNotification(data.error, true);
                     return;
                 }
-                // Отрисовка точки на canvas
+
                 const x = data.x * R / data.r + centerX;
                 const y = centerY - data.y * R / data.r;
 
@@ -386,7 +371,7 @@ function initCanvas() {
                 context.fill();
                 context.stroke();
 
-                // Обновление истории в таблице
+
                 const body = document.getElementById("history-body");
                 if (body) {
                     const tr = document.createElement("tr");
@@ -412,14 +397,10 @@ function initCanvas() {
 }
 
 function initializeApp() {
-    // Получаем contextPath, если он установлен в глобальной переменной
     if (typeof window.contextPath !== 'undefined') {
         contextPath = window.contextPath;
     }
-    // Инициализация валидации формы
     initFormValidation();
-
-    // Инициализация canvas
     initCanvas();
 }
 
