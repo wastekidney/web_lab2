@@ -1,8 +1,12 @@
-<%@ page contentType="text/html;charset=UTF-8" language="java" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<%@ page import="models.Point" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %> <%--как обрабатывать jsp страницу во время компиляции--%>
+<%@ page import="java.util.List" %>
+<%@ page import="models.Point" %> <%--директивы--%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %> <%--для тегов jstl--%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/fmt" prefix="fmt" %>
 <%
-  String contextPath = request.getContextPath();
+  ServletContext context = application; // JSP-переменная, контекст сервлета
+  List<Point> points = (List<Point>) context.getAttribute("points");
+  String contextPath = request.getContextPath(); //  путь приложения на сервере
 %>
 <!DOCTYPE html>
 <html lang="ru">
@@ -89,7 +93,7 @@
   <div class="card stack-lg">
     <div class="results-bar">
       <h2>История запросов</h2>
-      <form action="<%= contextPath %>/controller" method="GET">
+      <form action="<%= contextPath %>/controller" method="POST">
         <input type="hidden" name="clear" value="true">
         <button type="submit" class="btn btn-primary">Очистить историю</button>
       </form>
@@ -109,9 +113,9 @@
         <c:if test="${not empty applicationScope.points}">
           <c:forEach items="${applicationScope.points}" var="point">
             <tr>
-              <td>${point.xStr}</td>
-              <td>${point.yStr}</td>
-              <td>${point.rStr}</td>
+              <td>${point.x}</td>
+              <td>${point.y}</td>
+              <td>${point.r}</td>
               <td>
                 <c:choose>
                   <c:when test="${point.hit}">да</c:when>
@@ -128,25 +132,25 @@
 </div>
 
 <script>
-  window.contextPath = '<%= contextPath %>';
+  window.contextPath = '<%= contextPath %>'; <%-- Передача contextPath в js --%>
 </script>
 
 <script src="<%= contextPath %>/js/index.js"></script>
 
 <script>
-  window.onload = function() {
-    if (typeof initCanvas === 'function') initCanvas();
+  window.onload = function() { // после загрузки страницы
+    if (typeof initCanvas === 'function') initCanvas(); // инициализация Canvas
 
-    <c:if test="${not empty applicationScope.points}">
-    <c:forEach items="${applicationScope.points}" var="point">
+    <% if (points != null) {
+        for (Point point : points) { %>
     drawPointForHistory(
-            ${point.x},
-            ${point.y},
-            ${point.hit},
-            ${point.r}
+            <%= point.getX() %>,
+            <%= point.getY() %>,
+            <%= point.isHit() %>,
+            <%= point.getR() %>
     );
-    </c:forEach>
-    </c:if>
+    <% }
+    } %>
   };
 </script>
 </body>

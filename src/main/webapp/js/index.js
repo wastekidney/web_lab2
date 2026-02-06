@@ -153,7 +153,7 @@ function drawPoint(x, y, delta = 8) {
     context.arc(x, y, r, 0, 2 * Math.PI);
 }
 
-// Рисование точки из истории
+// Рисование точки из истории (теперь будет использоваться для точек с сервера)
 function drawPointForHistory(mathX, mathY, isHit, rValue) {
     if (!context) {
         initCanvas();
@@ -272,7 +272,6 @@ function drawArea(radius) {
     context.strokeStyle = "black";
 }
 
-
 // Отрисовка всего графика
 function drawPlot() {
     if (!context) return;
@@ -285,6 +284,32 @@ function drawPlot() {
     drawAxes(R, 14);
 }
 
+// Восстановление точек с сервера при загрузке страницы
+function restorePointsFromServer() {
+    // Получаем таблицу истории
+    const tableBody = document.getElementById("history-body");
+    if (!tableBody) return;
+
+    // Проходим по всем строкам таблицы
+    const rows = tableBody.getElementsByTagName("tr");
+
+    for (let row of rows) {
+        const cells = row.getElementsByTagName("td");
+        if (cells.length < 4) continue;
+
+        // Извлекаем данные из ячеек таблицы
+        const x = parseFloat(cells[0].textContent.trim());
+        const y = parseFloat(cells[1].textContent.trim());
+        const r = parseFloat(cells[2].textContent.trim());
+        const hitText = cells[3].textContent.trim().toLowerCase();
+        const isHit = hitText === "да" || hitText === "yes" || hitText === "true";
+
+        if (isNaN(x) || isNaN(y) || isNaN(r)) continue;
+
+        drawPointForHistory(x, y, isHit, r);
+    }
+}
+
 // Инициализация canvas
 function initCanvas() {
     canvas = document.getElementById("canvas");
@@ -294,6 +319,9 @@ function initCanvas() {
     context.font = "12px Verdana";
 
     drawPlot();
+
+    // Восстанавливаем точки с сервера
+    restorePointsFromServer();
 
     // Обработчик клика по canvas
     canvas.onclick = (event) => {
@@ -321,7 +349,7 @@ function initCanvas() {
         let x_ = mathX / R * r_;
         let y_ = mathY / R * r_;
 
-        // ajax
+        // ajax запрос
         const params = new URLSearchParams();
         params.append("x", x_.toFixed(20));
         params.append("y", y_.toFixed(20));
@@ -358,7 +386,7 @@ function initCanvas() {
                 context.fill();
                 context.stroke();
 
-                // Обновление истории
+                // Обновление истории в таблице
                 const body = document.getElementById("history-body");
                 if (body) {
                     const tr = document.createElement("tr");
@@ -388,7 +416,6 @@ function initializeApp() {
     if (typeof window.contextPath !== 'undefined') {
         contextPath = window.contextPath;
     }
-
     // Инициализация валидации формы
     initFormValidation();
 

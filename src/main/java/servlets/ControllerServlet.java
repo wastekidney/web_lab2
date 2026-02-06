@@ -16,7 +16,7 @@ public class ControllerServlet extends HttpServlet { // вызывает init()
         if ("true".equals(request.getParameter("clear"))) {
             ServletContext context = getServletContext();
             context.setAttribute("points", new ArrayList<Point>());
-            response.sendRedirect(request.getContextPath() + "/controller"); // перенаправление на страницу формы
+            request.getRequestDispatcher("/index.jsp").forward(request, response); // перенаправление на страницу формы
             return;
         }
 
@@ -25,7 +25,7 @@ public class ControllerServlet extends HttpServlet { // вызывает init()
         String r = request.getParameter("r");
 
         // куда передаем запрос
-        if (x != null && y != null && r != null) {
+        if (x != null && y != null && r != null && !x.isBlank() && !y.isBlank() && !r.isBlank()) {
             request.getRequestDispatcher("/area-check").forward(request, response); // делегируем
         } else {
             request.getRequestDispatcher("/index.jsp").forward(request, response);
